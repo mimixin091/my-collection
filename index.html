@@ -12,7 +12,13 @@
 :root{--pink:#f5b9cb;--deep:#d982a7;--ink:#754b5b;--bg:#fff8fa;--muted:#aa8794;--line:#f1dce4;--soft:#fff0f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;transition:background .2s}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{text-align:center;padding:25px 16px 20px;background:linear-gradient(135deg,#fff0f5,#fff9fb);border-bottom:2px solid var(--line)}
+header{text-align:center;padding:25px 64px 20px 16px;background:linear-gradient(135deg,#fff0f5,#fff9fb);border-bottom:2px solid var(--line);position:relative}
+.header-menu-wrap{position:absolute;right:14px;top:18px;z-index:30}
+.menu-toggle{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:#fffafd;color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px #8e526510}
+.menu-dropdown{position:absolute;right:0;top:49px;width:165px;background:white;border:1px solid var(--line);border-radius:13px;padding:7px;box-shadow:0 8px 24px #754b5b20;display:flex;flex-direction:column;gap:5px}
+.menu-dropdown button{width:100%;text-align:left;border:0;border-radius:9px;background:white;color:var(--ink);padding:11px 10px;font-size:13px}
+.menu-dropdown button:hover{background:var(--soft)}
+.menu-dropdown .menu-logout{color:#a64e5b}
 header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:var(--muted);font-size:13px}
 main{width:min(1000px,100%);margin:auto;padding:18px 14px 55px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 7px 22px #8e526510}
 h2{font-size:18px;margin:0 0 13px}.hint,.sub{font-size:12px;color:var(--muted);line-height:1.6}.hidden{display:none!important}
@@ -54,7 +60,16 @@ footer{text-align:center;color:#c39aa9;font-size:12px;padding:8px 0 25px}
 </style>
 </head>
 <body>
-<header><h1>♡ My Collection ♡</h1><p>把喜歡的事物，好好收藏起來 ✧</p></header>
+<header>
+<div class="header-menu-wrap hidden" id="headerMenuWrap">
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="開啟選單" aria-expanded="false">☰</button>
+  <nav class="menu-dropdown hidden" id="menuDropdown">
+    <button id="menuEditHome" type="button">✧ 編輯主頁</button>
+    <button id="menuAddItem" type="button">＋ 新增周邊</button>
+    <button class="menu-logout" id="menuLogout" type="button">↪ 登出</button>
+  </nav>
+</div>
+<h1>♡ My Collection ♡</h1><p>把喜歡的事物，好好收藏起來 ✧</p></header>
 <main>
 <section class="panel" id="authPanel">
 <h2>歡迎來到收藏小屋 ♡</h2><p class="hint">登入後即可在不同裝置查看自己的收藏。</p>
@@ -64,9 +79,9 @@ footer{text-align:center;color:#c39aa9;font-size:12px;padding:8px 0 25px}
 
 <section id="appPanel" class="hidden">
 <section class="panel">
-<div id="profileBox" class="profile-box"><div id="profileAvatar" class="profile-avatar profile-placeholder">♡</div><div class="profile-info"><h3 id="profileName">我的收藏小屋</h3><div class="profile-bio" id="profileBio">寫一段簡短的自我介紹吧！</div></div><div><button class="btn secondary" id="editHomeBtn" type="button">編輯主頁</button></div></div>
+<div id="profileBox" class="profile-box"><div id="profileAvatar" class="profile-avatar profile-placeholder">♡</div><div class="profile-info"><h3 id="profileName">我的收藏小屋</h3><div class="profile-bio" id="profileBio">寫一段簡短的自我介紹吧！</div></div></div>
 <div id="homeView">
-<div class="row between" style="margin-bottom:13px"><div><div class="hint" id="welcome"></div><h2 style="margin:4px 0 0">收藏圖鑑 ♡</h2></div><div class="catalog-actions"><button class="btn secondary" id="logoutBtn">登出</button><button class="btn" id="goManageBtn">＋ 新增周邊</button></div></div>
+<div class="row between" style="margin-bottom:13px"><div><div class="hint" id="welcome"></div><h2 style="margin:4px 0 0">收藏圖鑑 ♡</h2></div></div>
 <div class="row between"><div class="tabs" style="width:min(300px,100%)"><button class="btn active" data-filter="all">全部</button><button class="btn secondary" data-filter="owned">已擁有</button><button class="btn secondary" data-filter="wishlist">願望</button></div></div>
 <div class="toolbar"><input id="searchInput" type="search" placeholder="搜尋作品、角色或周邊…"><select id="categoryFilter"><option value="all">全部分類</option><option>遊戲</option><option>動漫</option><option>漫畫</option><option>其他</option></select></div>
 <div id="workGrid" class="grid"></div><div id="homeEmpty" class="empty hidden">還沒有作品，按下「新增周邊」開始建立收藏吧！♡</div>
@@ -125,7 +140,9 @@ const $=id=>document.getElementById(id);
 const say=(id,msg)=>$(id).textContent=msg||"";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function validConfig(){return SUPABASE_URL.startsWith("https://")&&SUPABASE_KEY.startsWith("sb_publishable_")&&!SUPABASE_URL.includes("在這裡")&&!SUPABASE_KEY.includes("在這裡")}
-function setPage(){ $("authPanel").classList.toggle("hidden",!!currentUser);$("appPanel").classList.toggle("hidden",!currentUser);if(currentUser)$("welcome").textContent="登入帳號："+currentUser.email; }
+function setPage(){ $("authPanel").classList.toggle("hidden",!!currentUser);$("appPanel").classList.toggle("hidden",!currentUser);$("headerMenuWrap").classList.toggle("hidden",!currentUser);closeMenu();if(currentUser)$("welcome").textContent="登入帳號："+currentUser.email; }
+function closeMenu(){if(!$("menuDropdown"))return;$("menuDropdown").classList.add("hidden");$("menuToggle").setAttribute("aria-expanded","false");}
+function toggleMenu(){const opening=$("menuDropdown").classList.contains("hidden");$("menuDropdown").classList.toggle("hidden",!opening);$("menuToggle").setAttribute("aria-expanded",String(opening));}
 function applyBackground(color){const safe=/^#[0-9a-fA-F]{6}$/.test(color||"")?color:DEFAULT_BG;document.documentElement.style.setProperty("--bg",safe);if($("backgroundColor"))$("backgroundColor").value=safe;if($("backgroundColorCode"))$("backgroundColorCode").textContent=safe.toUpperCase();if($("backgroundPreview"))$("backgroundPreview").style.background=safe;}
 async function signed(path){if(!path)return "";const {data}=await db.storage.from(BUCKET).createSignedUrl(path,3600);return data?.signedUrl||""}
 async function renderProfile(){if(!currentUser)return;const meta=currentUser.user_metadata||{};const avatarPath=meta.profile_avatar_path||"";const avatarUrl=await signed(avatarPath);const avatar=$("profileAvatar");if(avatarUrl){avatar.outerHTML=`<img id="profileAvatar" class="profile-avatar" src="${esc(avatarUrl)}" alt="個人頭像">`}else{avatar.outerHTML='<div id="profileAvatar" class="profile-avatar profile-placeholder">♡</div>'} $("profileName").textContent=meta.profile_name||"我的收藏小屋";$("profileBio").textContent=meta.profile_bio||"寫一段簡短的自我介紹吧！";applyBackground(meta.profile_bg_color||DEFAULT_BG);await renderSettingsAvatar();}
@@ -164,8 +181,8 @@ async function deleteItem(item){if(!confirm("確定要刪除這件收藏嗎？")
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{currentFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(t=>{t.classList.toggle("active",t===b);t.classList.toggle("secondary",t!==b)});if(page==="home")renderHome();else if(page==="work")openWork(selectedWork);else if(page==="character")openCharacter(selectedCharacter)});
 $("searchInput").oninput=()=>{if(page==="home")renderHome();else if(page==="work")openWork(selectedWork);else if(page==="character")openCharacter(selectedCharacter)};
 $("categoryFilter").onchange=()=>{if(page==="home")renderHome();else if(page==="work")openWork(selectedWork);else if(page==="character")openCharacter(selectedCharacter)};
-$("editHomeBtn").onclick=openEditHome;$("settingsAvatarBtn").onclick=editProfileAvatar;$("saveHomeSettingsBtn").onclick=saveHomeSettings;$("editHomeBackBtn").onclick=renderHome;$("backgroundColor").oninput=()=>{applyBackground($("backgroundColor").value)};$("resetBackgroundBtn").onclick=()=>applyBackground(DEFAULT_BG);
-$("manageHomeBtn").onclick=renderHome;$("loginBtn").onclick=signIn;$("signupBtn").onclick=signUp;$("logoutBtn").onclick=signOut;$("itemForm").onsubmit=addItem;$("goManageBtn").onclick=goManage;$("coverWorkSelect").onchange=populateCoverCharacters;$("uploadWorkCoverBtn").onclick=()=>{const work=$("coverWorkSelect").value;if(!work)return say("listMessage","請先選擇作品。");editCover("work",work)};$("uploadCharacterCoverBtn").onclick=()=>{const work=$("coverWorkSelect").value,character=$("coverCharacterSelect").value;if(!work||!character)return say("listMessage","請先選擇作品和角色。");editCover("character",work,character)};
+$("menuToggle").onclick=toggleMenu;$("menuEditHome").onclick=()=>{closeMenu();openEditHome()};$("menuAddItem").onclick=()=>{closeMenu();goManage()};$("menuLogout").onclick=()=>{closeMenu();signOut()};document.addEventListener("click",e=>{if(!$("headerMenuWrap").contains(e.target))closeMenu()});$("settingsAvatarBtn").onclick=editProfileAvatar;$("saveHomeSettingsBtn").onclick=saveHomeSettings;$("editHomeBackBtn").onclick=renderHome;$("backgroundColor").oninput=()=>{applyBackground($("backgroundColor").value)};$("resetBackgroundBtn").onclick=()=>applyBackground(DEFAULT_BG);
+$("manageHomeBtn").onclick=renderHome;$("loginBtn").onclick=signIn;$("signupBtn").onclick=signUp;$("itemForm").onsubmit=addItem;$("coverWorkSelect").onchange=populateCoverCharacters;$("uploadWorkCoverBtn").onclick=()=>{const work=$("coverWorkSelect").value;if(!work)return say("listMessage","請先選擇作品。");editCover("work",work)};$("uploadCharacterCoverBtn").onclick=()=>{const work=$("coverWorkSelect").value,character=$("coverCharacterSelect").value;if(!work||!character)return say("listMessage","請先選擇作品和角色。");editCover("character",work,character)};
 async function start(){if(!validConfig()){say("authMessage","請先保留你原本設定的 Supabase Project URL 和 Publishable key。");return}if(!window.supabase?.createClient){say("authMessage","Supabase 載入失敗，請確認網路連線後重新整理。");return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);try{const {data,error}=await db.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;setPage();if(currentUser)await loadAll();db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setPage();if(currentUser)loadAll();else applyBackground(DEFAULT_BG)})}catch(e){say("authMessage","初始化失敗："+e.message)}}
 start();
 </script>
