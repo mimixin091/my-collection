@@ -100,9 +100,11 @@ footer{text-align:center;color:#c39aa9;font-size:12px;padding:8px 0 25px}
 </div>
 
 <script>
-const SUPABASE_URL = "https://eveeoqyhmvocgcpulppw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_wAma89iQ3K9k4BL8aM4_yg_vByj4z1m";
-const BUCKET = "collection-images";
+  <script>
+    // 請將下方兩個值換成 Supabase 專案的 Project URL 和 Publishable key。
+    const SUPABASE_URL = "https://eveeoqyhmvocgcpulppw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_wAma89iQ3K9k4BL8aM4_yg_vByj4z1m";
+    const BUCKET = "collection-images";
 let db=null,currentUser=null,allItems=[],works=[],characters=[],currentFilter="all";
 let page="home",selectedWork="",selectedCharacter="",cropper=null,croppedFile=null,pendingFile=null;
 const $=id=>document.getElementById(id);
