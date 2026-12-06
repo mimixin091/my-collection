@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Collection ♡ 周邊收藏圖鑑</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --pink:#f5b9cb;
+  --dark:#754b5b;
+  --bg:#fff8fa;
+  --white:#fff;
+  --muted:#aa8794;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:"Noto Sans TC",sans-serif;
+}
+header {
+  padding:30px 20px 24px;
+  text-align:center;
+  background:#ffe9f0;
+  border-bottom:2px solid #f8d5e0;
+}
+header h1 { margin:0; font-size:27px; }
+header p { margin:8px 0 0; color:var(--muted); }
+main { max-width:900px; margin:auto; padding:22px 16px 60px; }
+.panel {
+  background:white;
+  border:1px solid #f4dce5;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 4px 15px #e8bdcc22;
+}
+h2 { font-size:18px; margin:0 0 16px; }
+input,select,textarea,button {
+  font:inherit;
+  border-radius:11px;
+}
+input,select,textarea {
+  width:100%;
+  border:1px solid #ecd5de;
+  background:#fffafd;
+  padding:12px;
+  color:var(--dark);
+  margin:6px 0 13px;
+}
+textarea { min-height:75px; resize:vertical; }
+label { font-size:13px; color:var(--muted); }
+button {
+  border:0;
+  background:var(--pink);
+  color:#704454;
+  padding:11px 17px;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled { opacity:.5; }
+button.secondary { background:#fff0f5; }
+button.danger { background:#f7e0e5; }
+.actions { display:flex; gap:9px; flex-wrap:wrap; }
+.tabs { display:flex; gap:9px; margin-bottom:16px; }
+.tabs button { flex:1; }
+.tabs button.active { background:#d98ba7; color:white; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:14px;
+}
+.item {
+  border:1px solid #f0dce3;
+  border-radius:15px;
+  overflow:hidden;
+  background:white;
+}
+.item img {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  background:#fff0f5;
+  display:block;
+}
+.item-info { padding:11px; }
+.item-info h3 { font-size:15px; margin:0 0 5px; }
+.item-info p { font-size:12px; color:var(--muted); margin:4px 0; }
+.item-info button { margin-top:8px; padding:7px 10px; font-size:12px; }
+.status {
+  display:inline-block;
+  background:#fff0f5;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:11px;
+  margin-bottom:7px;
+}
+.hidden { display:none !important; }
+#message { color:#a45c79; font-size:13px; white-space:pre-wrap; }
+footer { text-align:center; color:#c29aaa; font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>♡ My Collection ♡</h1>
+  <p>我的遊戲・動漫周邊收藏圖鑑</p>
+</header>
+
+<main>
+  <section class="panel" id="authPanel">
+    <h2>♡ 收藏家登入</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="輸入電子郵件">
+    <label>密碼</label>
+    <input id="password" type="password" placeholder="至少 6 個字元">
+    <div class="actions">
+      <button id="loginBtn">登入</button>
+      <button id="signupBtn" class="secondary">註冊帳號</button>
+    </div>
+    <p id="message"></p>
+  </section>
+
+  <section id="collectionPanel" class="hidden">
+    <div class="panel">
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <h2>我的收藏 ♡</h2>
+        <button id="logoutBtn" class="secondary">登出</button>
+      </div>
+      <p id="welcome"></p>
+      <div class="tabs">
+        <button class="active" data-filter="all">全部</button>
+        <button class="secondary" data-filter="owned">已擁有</button>
+        <button class="secondary" data-filter="wishlist">未擁有</button>
+      </div>
+      <p id="count"></p>
+      <div class="grid" id="items"></div>
+    </div>
+
+    <div class="panel">
+      <h2>＋ 新增收藏</h2>
+      <form id="itemForm">
+        <label>作品名稱（遊戲／動漫）</label>
+        <input id="work_title" required placeholder="例如：第五人格">
+
+        <label>角色名稱</label>
+        <input id="character_name" placeholder="例如：某位角色">
+
+        <label>周邊名稱</label>
+        <input id="item_name" required placeholder="例如：壓克力立牌">
+
+        <label>分類</label>
+        <select id="category">
+          <option value="遊戲">遊戲</option>
+          <option value="動漫">動漫</option>
+          <option value="其他">其他</option>
+        </select>
+
+        <label>收藏狀態</label>
+        <select id="status">
+          <option value="owned">已擁有</option>
+          <option value="wishlist">未擁有／想收</option>
+        </select>
+
+        <label>價格</label>
+        <input id="price" type="number" min="0" placeholder="選填">
+
+        <label>入手日期</label>
+        <input id="acquired_date" type="date">
+
+        <label>周邊圖片（自己上傳）</label>
+        <input id="photo" type="file" accept="image/*">
+
+        <label>備註</label>
+        <textarea id="notes" placeholder="例如：限定款、預購中……"></textarea>
+
+        <button type="submit" id="saveBtn">♡ 儲存收藏</button>
+        <p id="formMessage"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>Made with ♡ My Collection</footer>
+
+<script>
+// 請填入自己的 Supabase 資訊
+const SUPABASE_URL = "
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Collection ♡ 周邊收藏圖鑑</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --pink:#f5b9cb;
+  --dark:#754b5b;
+  --bg:#fff8fa;
+  --white:#fff;
+  --muted:#aa8794;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:"Noto Sans TC",sans-serif;
+}
+header {
+  padding:30px 20px 24px;
+  text-align:center;
+  background:#ffe9f0;
+  border-bottom:2px solid #f8d5e0;
+}
+header h1 { margin:0; font-size:27px; }
+header p { margin:8px 0 0; color:var(--muted); }
+main { max-width:900px; margin:auto; padding:22px 16px 60px; }
+.panel {
+  background:white;
+  border:1px solid #f4dce5;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 4px 15px #e8bdcc22;
+}
+h2 { font-size:18px; margin:0 0 16px; }
+input,select,textarea,button {
+  font:inherit;
+  border-radius:11px;
+}
+input,select,textarea {
+  width:100%;
+  border:1px solid #ecd5de;
+  background:#fffafd;
+  padding:12px;
+  color:var(--dark);
+  margin:6px 0 13px;
+}
+textarea { min-height:75px; resize:vertical; }
+label { font-size:13px; color:var(--muted); }
+button {
+  border:0;
+  background:var(--pink);
+  color:#704454;
+  padding:11px 17px;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled { opacity:.5; }
+button.secondary { background:#fff0f5; }
+button.danger { background:#f7e0e5; }
+.actions { display:flex; gap:9px; flex-wrap:wrap; }
+.tabs { display:flex; gap:9px; margin-bottom:16px; }
+.tabs button { flex:1; }
+.tabs button.active { background:#d98ba7; color:white; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:14px;
+}
+.item {
+  border:1px solid #f0dce3;
+  border-radius:15px;
+  overflow:hidden;
+  background:white;
+}
+.item img {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  background:#fff0f5;
+  display:block;
+}
+.item-info { padding:11px; }
+.item-info h3 { font-size:15px; margin:0 0 5px; }
+.item-info p { font-size:12px; color:var(--muted); margin:4px 0; }
+.item-info button { margin-top:8px; padding:7px 10px; font-size:12px; }
+.status {
+  display:inline-block;
+  background:#fff0f5;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:11px;
+  margin-bottom:7px;
+}
+.hidden { display:none !important; }
+#message { color:#a45c79; font-size:13px; white-space:pre-wrap; }
+footer { text-align:center; color:#c29aaa; font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>♡ My Collection ♡</h1>
+  <p>我的遊戲・動漫周邊收藏圖鑑</p>
+</header>
+
+<main>
+  <section class="panel" id="authPanel">
+    <h2>♡ 收藏家登入</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="輸入電子郵件">
+    <label>密碼</label>
+    <input id="password" type="password" placeholder="至少 6 個字元">
+    <div class="actions">
+      <button id="loginBtn">登入</button>
+      <button id="signupBtn" class="secondary">註冊帳號</button>
+    </div>
+    <p id="message"></p>
+  </section>
+
+  <section id="collectionPanel" class="hidden">
+    <div class="panel">
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <h2>我的收藏 ♡</h2>
+        <button id="logoutBtn" class="secondary">登出</button>
+      </div>
+      <p id="welcome"></p>
+      <div class="tabs">
+        <button class="active" data-filter="all">全部</button>
+        <button class="secondary" data-filter="owned">已擁有</button>
+        <button class="secondary" data-filter="wishlist">未擁有</button>
+      </div>
+      <p id="count"></p>
+      <div class="grid" id="items"></div>
+    </div>
+
+    <div class="panel">
+      <h2>＋ 新增收藏</h2>
+      <form id="itemForm">
+        <label>作品名稱（遊戲／動漫）</label>
+        <input id="work_title" required placeholder="例如：第五人格">
+
+        <label>角色名稱</label>
+        <input id="character_name" placeholder="例如：某位角色">
+
+        <label>周邊名稱</label>
+        <input id="item_name" required placeholder="例如：壓克力立牌">
+
+        <label>分類</label>
+        <select id="category">
+          <option value="遊戲">遊戲</option>
+          <option value="動漫">動漫</option>
+          <option value="其他">其他</option>
+        </select>
+
+        <label>收藏狀態</label>
+        <select id="status">
+          <option value="owned">已擁有</option>
+          <option value="wishlist">未擁有／想收</option>
+        </select>
+
+        <label>價格</label>
+        <input id="price" type="number" min="0" placeholder="選填">
+
+        <label>入手日期</label>
+        <input id="acquired_date" type="date">
+
+        <label>周邊圖片（自己上傳）</label>
+        <input id="photo" type="file" accept="image/*">
+
+        <label>備註</label>
+        <textarea id="notes" placeholder="例如：限定款、預購中……"></textarea>
+
+        <button type="submit" id="saveBtn">♡ 儲存收藏</button>
+        <p id="formMessage"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>Made with ♡ My Collection</footer>
+
+<script>
+// 請填入自己的 Supabase 資訊
+const SUPABASE_URL = "在這裡填入Project URL";
+const SUPABASE_KEY = "在這裡填入Publishable key";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const BUCKET = "collection-images";
+let currentUser = null;
+let allItems = [];
+let currentFilter = "all";
+
+const $ = id => document.getElementById(id);
+
+function say(id, text) {
+  $(id).textContent = text;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function validConfig() {
+  return SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_KEY.startsWith("sb_publishable_");
+}
+
+async function refreshSession() {
+  const { data } = await db.auth.getSession();
+  currentUser = data.session?.user ?? null;
+  showPage();
+  if (currentUser) await loadItems();
+}
+
+function showPage() {
+  $("authPanel").classList.toggle("hidden",!!currentUser);
+  $("collectionPanel").classList.toggle("hidden",!currentUser);
+  if (currentUser) {
+    say("welcome","歡迎回來 ♡ "+currentUser.email);
+  }
+}
+
+$("signupBtn").onclick = async () => {
+  if (!validConfig()) return say("message","請先填入 Supabase URL 和 Publishable key。");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || password.length < 6) return say("message","請輸入正確 Email 和至少 6 位密碼。");
+  say("message","註冊中……");
+  const { data, error } = await db.auth.signUp({email,password});
+  if (error) return say("message",error.message);
+  if (data.session) {
+    currentUser = data.session.user;
+    showPage();
+    await loadItems();
+  } else {
+    say("message","註冊成功！請到信箱收取驗證信，驗證後再登入。");
+  }
+};
+
+$("loginBtn").onclick = async () => {
+  if (!validConfig()) return say("message","請先填入 Supabase URL 和 Publishable key。");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  say("message","登入中……");
+  const { data,error } = await db.auth.signInWithPassword({email,password});
+  if (error) return say("message",error.message);
+  currentUser = data.user;
+  showPage();
+  await loadItems();
+};
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  allItems = [];
+  showPage();
+};
+
+db.auth.onAuthStateChange((_event,session) => {
+  currentUser = session?.user ?? null;
+  showPage();
+});
+
+async function loadItems() {
+  if (!currentUser) return;
+  say("formMessage","");
+  const {data,error} = await db
+    .from("collectibles")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    say("formMessage","讀取失敗："+error.message);
+    return;
+  }
+  allItems = data || [];
+  renderItems();
+}
+
+async function renderItems() {
+  const filtered = allItems.filter(item =>
+    currentFilter === "all" || item.status === currentFilter
+  );
+  say("count",`共收藏 ${allItems.length} 件 ♡`);
+  const container = $("items");
+  container.innerHTML = "";
+
+  for (const item of filtered) {
+    let imageURL = "";
+    if (item.image_path) {
+      const {data} = await db.storage.from(BUCKET)
+        .createSignedUrl(item.image_path,3600);
+      imageURL = data?.signedUrl || "";
+    }
+
+    const card = document.createElement("article");
+    card.className = "item";
+    card.innerHTML = `
+      <img src="${escapeHTML(imageURL)}" alt="周邊圖片"
+        onerror="this.style.display='none'">
+      <div class="item-info">
+        <span class="status">${item.status === "owned" ? "♡ 已擁有" : "☆ 想收藏"}</span>
+        <h3>${escapeHTML(item.item_name)}</h3>
+        <p>${escapeHTML(item.work_title)}</p>
+        <p>${escapeHTML(item.character_name || "未填寫角色")}</p>
+        <p>${escapeHTML(item.category)}</p>
+        <p>${item.price == null ? "" : "NT$ "+escapeHTML(item.price)}</p>
+        <p>${escapeHTML(item.notes || "")}</p>
+        <button class="danger deleteBtn">刪除</button>
+      </div>`;
+    card.querySelector(".deleteBtn").onclick = () => deleteItem(item);
+    container.appendChild(card);
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = "<p>還沒有收藏紀錄，來新增第一件吧！♡</p>";
+  }
+}
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.onclick = () => {
+    currentFilter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => {
+      b.classList.toggle("active",b === button);
+      b.classList.toggle("secondary",b !== button);
+    });
+    renderItems();
+  };
+});
+
+$("itemForm").onsubmit = async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const button = $("saveBtn");
+  button.disabled = true;
+  say("formMessage","正在儲存……");
+
+  let imagePath = null;
+  const file = $("photo").files[0];
+
+  try {
+    if (file) {
+      if (!file.type.startsWith("image/")) throw new Error("請選擇圖片檔案。");
+      if (file.size > 5 * 1024 * 1024) throw new Error("圖片請小於 5MB。");
+
+      const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"") || "jpg";
+      imagePath = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+      const {error:uploadError} = await db.storage.from(BUCKET)
+        .upload(imagePath,file,{contentType:file.type,upsert:false});
+      if (uploadError) throw uploadError;
+    }
+
+    const priceValue = $("price").value;
+    const record = {
+      user_id:currentUser.id,
+      work_title:$("work_title").value.trim(),
+      character_name:$("character_name").value.trim(),
+      item_name:$("item_name").value.trim(),
+      category:$("category").value,
+      status:$("status").value,
+      price:priceValue === "" ? null : Number(priceValue),
+      acquired_date:$("acquired_date").value || null,
+      notes:$("notes").value.trim(),
+      image_path:imagePath
+    };
+
+    const {error} = await db.from("collectibles").insert(record);
+    if (error) {
+      if (imagePath) await db.storage.from(BUCKET).remove([imagePath]);
+      throw error;
+    }
+
+    $("itemForm").reset();
+    say("formMessage","儲存成功！♡");
+    await loadItems();
+  } catch(error) {
+    say("formMessage","儲存失敗："+error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function deleteItem(item) {
+  if (!confirm("確定要刪除這件收藏嗎？")) return;
+
+  if (item.image_path) {
+    const {error} = await db.storage.from(BUCKET).remove([item.image_path]);
+    if (error) return alert("圖片刪除失敗："+error.message);
+  }
+
+  const {error} = await db.from("collectibles")
+    .delete().eq("id",item.id);
+
+  if (error) return alert("刪除失敗："+error.message);
+  await loadItems();
+}
+
+if (validConfig()) {
+  refreshSession();
+} else {
+  say("message","請先設定 Supabase 連線資訊。");
+}
+</script>
+</body>
+</html>
+";
+const SUPABASE_KEY = "sb_publishable_wAma89iQ3K9k4BL8aM4_yg_vByj4z1m";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const BUCKET = "collection-images";
+let currentUser = null;
+let allItems = [];
+let currentFilter = "all";
+
+const $ = id => document.getElementById(id);
+
+function say(id, text) {
+  $(id).textContent = text;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function validConfig() {
+  return SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_KEY.startsWith("sb_publishable_");
+}
+
+async function refreshSession() {
+  const { data } = await db.auth.getSession();
+  currentUser = data.session?.user ?? null;
+  showPage();
+  if (currentUser) await loadItems();
+}
+
+function showPage() {
+  $("authPanel").classList.toggle("hidden",!!currentUser);
+  $("collectionPanel").classList.toggle("hidden",!currentUser);
+  if (currentUser) {
+    say("welcome","歡迎回來 ♡ "+currentUser.email);
+  }
+}
+
+$("signupBtn").onclick = async () => {
+  if (!validConfig()) return say("message","請先填入 Supabase URL 和 Publishable key。");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || password.length < 6) return say("message","請輸入正確 Email 和至少 6 位密碼。");
+  say("message","註冊中……");
+  const { data, error } = await db.auth.signUp({email,password});
+  if (error) return say("message",error.message);
+  if (data.session) {
+    currentUser = data.session.user;
+    showPage();
+    await loadItems();
+  } else {
+    say("message","註冊成功！請到信箱收取驗證信，驗證後再登入。");
+  }
+};
+
+$("loginBtn").onclick = async () => {
+  if (!validConfig()) return say("message","請先填入 Supabase URL 和 Publishable key。");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  say("message","登入中……");
+  const { data,error } = await db.auth.signInWithPassword({email,password});
+  if (error) return say("message",error.message);
+  currentUser = data.user;
+  showPage();
+  await loadItems();
+};
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  allItems = [];
+  showPage();
+};
+
+db.auth.onAuthStateChange((_event,session) => {
+  currentUser = session?.user ?? null;
+  showPage();
+});
+
+async function loadItems() {
+  if (!currentUser) return;
+  say("formMessage","");
+  const {data,error} = await db
+    .from("collectibles")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    say("formMessage","讀取失敗："+error.message);
+    return;
+  }
+  allItems = data || [];
+  renderItems();
+}
+
+async function renderItems() {
+  const filtered = allItems.filter(item =>
+    currentFilter === "all" || item.status === currentFilter
+  );
+  say("count",`共收藏 ${allItems.length} 件 ♡`);
+  const container = $("items");
+  container.innerHTML = "";
+
+  for (const item of filtered) {
+    let imageURL = "";
+    if (item.image_path) {
+      const {data} = await db.storage.from(BUCKET)
+        .createSignedUrl(item.image_path,3600);
+      imageURL = data?.signedUrl || "";
+    }
+
+    const card = document.createElement("article");
+    card.className = "item";
+    card.innerHTML = `
+      <img src="${escapeHTML(imageURL)}" alt="周邊圖片"
+        onerror="this.style.display='none'">
+      <div class="item-info">
+        <span class="status">${item.status === "owned" ? "♡ 已擁有" : "☆ 想收藏"}</span>
+        <h3>${escapeHTML(item.item_name)}</h3>
+        <p>${escapeHTML(item.work_title)}</p>
+        <p>${escapeHTML(item.character_name || "未填寫角色")}</p>
+        <p>${escapeHTML(item.category)}</p>
+        <p>${item.price == null ? "" : "NT$ "+escapeHTML(item.price)}</p>
+        <p>${escapeHTML(item.notes || "")}</p>
+        <button class="danger deleteBtn">刪除</button>
+      </div>`;
+    card.querySelector(".deleteBtn").onclick = () => deleteItem(item);
+    container.appendChild(card);
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = "<p>還沒有收藏紀錄，來新增第一件吧！♡</p>";
+  }
+}
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.onclick = () => {
+    currentFilter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => {
+      b.classList.toggle("active",b === button);
+      b.classList.toggle("secondary",b !== button);
+    });
+    renderItems();
+  };
+});
+
+$("itemForm").onsubmit = async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const button = $("saveBtn");
+  button.disabled = true;
+  say("formMessage","正在儲存……");
+
+  let imagePath = null;
+  const file = $("photo").files[0];
+
+  try {
+    if (file) {
+      if (!file.type.startsWith("image/")) throw new Error("請選擇圖片檔案。");
+      if (file.size > 5 * 1024 * 1024) throw new Error("圖片請小於 5MB。");
+
+      const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"") || "jpg";
+      imagePath = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+      const {error:uploadError} = await db.storage.from(BUCKET)
+        .upload(imagePath,file,{contentType:file.type,upsert:false});
+      if (uploadError) throw uploadError;
+    }
+
+    const priceValue = $("price").value;
+    const record = {
+      user_id:currentUser.id,
+      work_title:$("work_title").value.trim(),
+      character_name:$("character_name").value.trim(),
+      item_name:$("item_name").value.trim(),
+      category:$("category").value,
+      status:$("status").value,
+      price:priceValue === "" ? null : Number(priceValue),
+      acquired_date:$("acquired_date").value || null,
+      notes:$("notes").value.trim(),
+      image_path:imagePath
+    };
+
+    const {error} = await db.from("collectibles").insert(record);
+    if (error) {
+      if (imagePath) await db.storage.from(BUCKET).remove([imagePath]);
+      throw error;
+    }
+
+    $("itemForm").reset();
+    say("formMessage","儲存成功！♡");
+    await loadItems();
+  } catch(error) {
+    say("formMessage","儲存失敗："+error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function deleteItem(item) {
+  if (!confirm("確定要刪除這件收藏嗎？")) return;
+
+  if (item.image_path) {
+    const {error} = await db.storage.from(BUCKET).remove([item.image_path]);
+    if (error) return alert("圖片刪除失敗："+error.message);
+  }
+
+  const {error} = await db.from("collectibles")
+    .delete().eq("id",item.id);
+
+  if (error) return alert("刪除失敗："+error.message);
+  await loadItems();
+}
+
+if (validConfig()) {
+  refreshSession();
+} else {
+  say("message","請先設定 Supabase 連線資訊。");
+}
+</script>
+</body>
+</html>
